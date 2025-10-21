@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chat Sessions</title>
+  <style>
+    body { font-family: Arial; background: #f5f5f5; padding: 30px; }
+    .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    input { width: 70%; padding: 10px; }
+    button { padding: 10px 15px; margin-left: 10px; }
+    .session { display: flex; justify-content: space-between; align-items: center; background: #f0f0f0; margin-top: 10px; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Chat Sessions</h2>
+    <div>
+      <input id="title" placeholder="Enter session title" />
+      <button id="addBtn">Add</button>
+    </div>
+
+    <div id="sessions"></div>
+  </div>
+
+  <script>
+    const API = 'https://zander-unknotty-unblamably.ngrok-free.dev/chatsessions';
+    const token = localStorage.getItem('token')
+    async function fetchSessions() {
+      const res = await fetch(API,
+      {
+          headers: { 
+            'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+              "ngrok-skip-browser-warning": "true" },
+      }
+      );
+      const data = await res.json();
+      const sessions = data.ChatSessions || [];
+      const container = document.getElementById('sessions');
+      container.innerHTML = '';
+      sessions.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'session';
+        div.innerHTML = `<span>${s.title}</span> <button onclick="deleteSession('${s._id}')">Delete</button>`;
+        container.appendChild(div);
+      });
+    }
+
+    async function addSession() {
+      const title = document.getElementById('title').value;
+      const token = localStorage.getItem('token')
+      if (!title) return alert('Enter title');
+      await fetch(API, {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+              "ngrok-skip-browser-warning": "true" },
+        body: JSON.stringify({ msg: title })
+      });
+      document.getElementById('title').value = '';
+      fetchSessions();
+    }
+
+    async function deleteSession(id) {
+      await fetch(`${API}/${id}`, { method: 'DELETE' });
+      fetchSessions();
+    }
+
+    document.getElementById('addBtn').addEventListener('click', addSession);
+
+    fetchSessions();
+  </script>
+</body>
+</html>

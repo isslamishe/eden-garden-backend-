@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدردشة البسيطة</title>
+  <style>
+    body { font-family: sans-serif; background: #0f1724; color: white; display: flex; gap: 20px; padding: 20px; }
+    .sessions, .chat { background: #1e293b; border-radius: 10px; padding: 15px; }
+    .sessions { width: 300px; }
+    .session { padding: 10px; margin-bottom: 8px; background: #334155; border-radius: 6px; cursor: pointer; }
+    .session.active { background: #06b6d4; color: #000; }
+    .chat { flex: 1; display: flex; flex-direction: column; }
+    .messages { flex: 1; overflow-y: auto; border: 1px solid #334155; padding: 10px; border-radius: 6px; background: #0f1724; }
+    .msg { margin-bottom: 10px; padding: 8px; border-radius: 6px; max-width: 70%; }
+    .user { background: #06b6d4; color: #000; margin-left: auto; }
+    .bot { background: #334155; }
+    textarea { width: 100%; height: 50px; border-radius: 6px; border: none; padding: 8px; margin-top: 10px; resize: none; }
+    button { margin-top: 5px; padding: 8px 12px; border: none; background: #06b6d4; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="sessions">
+    <h3>📁 الجلسات</h3>
+    <div id="sessionsList"></div>
+    <input id="newSessionTitle" placeholder="اسم الجلسة" />
+    <button onclick="addSession()">إضافة جلسة</button>
+  </div>
+
+  <div class="chat">
+    <h3 id="chatTitle">اختر جلسة</h3>
+    <div class="messages" id="messages"></div>
+    <textarea id="msgInput" placeholder="اكتب رسالتك هنا..."></textarea>
+    <button onclick="sendMessage()">إرسال</button>
+  </div>
+
+  <script>
+    const API = "https://zander-unknotty-unblamably.ngrok-free.dev"; // عدّل المسار حسب السيرفر عندك
+    let currentSessionId = null;
+
+    async function loadSessions()
+    {
+        const token = localStorage.getItem('token')
+      const res = await fetch(`${API}/chatsessions`,{
+          headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+              "ngrok-skip-browser-warning": "true"
+            
+                   },
+      }
+      );
+      const data = await res.json();
+      const list = document.getElementById("sessionsList");
+      list.innerHTML = "";
+      data.ChatSessions.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "session" + (s._id === currentSessionId ? " active" : "");
+        div.textContent = s.title || "جلسة بدون اسم";
+        div.onclick = () => selectSession(s);
+        list.appendChild(div);
+      });
+    }
+
+    async function selectSession(session) {
+      currentSessionId = session._id;
+      document.getElementById("chatTitle").textContent = session.title;
+      document.querySelectorAll(".session").forEach(e => e.classList.remove("active"));
+      event.target.classList.add("active");
+      await loadMessages();
+    }
+
+    async function addSession() {
+      const title = document.getElementById("newSessionTitle").value.trim();
+      if (!title) return alert("اكتب اسم الجلسة");
+      await fetch(`${API}/chatsessions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ msg: title })
+      });
+      document.getElementById("newSessionTitle").value = "";
+      loadSessions();
+    }
+
+    async function loadMessages() {
+      if (!currentSessionId) return;
+      const res = await fetch(`${API}/chat-messages/${currentSessionId}`);
+      const data = await res.json();
+      const box = document.getElementById("messages");
+      box.innerHTML = "";
+      data.messages.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "msg " + (m.is_user ? "user" : "bot");
+        div.textContent = m.message;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!currentSessionId) return alert("اختر جلسة أولاً");
+      if (!text) return;
+      await fetch(`${API}/chat-messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_session_id: currentSessionId, message: text, is_user: true })
+      });
+      input.value = "";
+      loadMessages();
+    }
+
+    loadSessions();
+  </script>
+</body>
+</html>

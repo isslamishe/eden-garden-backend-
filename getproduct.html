@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Products</title>
+  <style>
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #58a6ff;
+      margin-bottom: 30px;
+    }
+
+    .products-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      justify-items: center;
+    }
+
+    .product-card {
+      background: #161b22;
+      border-radius: 12px;
+      padding: 15px;
+      width: 100%;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px rgba(88, 166, 255, 0.3);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .product-info {
+      margin-top: 10px;
+    }
+
+    .product-info h3 {
+      margin: 5px 0;
+      color: #58a6ff;
+    }
+
+    .product-info p {
+      margin: 3px 0;
+      font-size: 14px;
+      color: #c9d1d9;
+    }
+
+    .price {
+      color: #3fb950;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .error {
+      color: #f85149;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .loader {
+      text-align: center;
+      color: #8b949e;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🛍️ All Products</h1>
+
+  <div id="loader" class="loader">Loading products...</div>
+  <div id="error" class="error"></div>
+  <div id="products" class="products-container"></div>
+
+  <script>
+    const productsContainer = document.getElementById("products");
+    const loader = document.getElementById("loader");
+    const errorBox = document.getElementById("error");
+
+    async function loadProducts() {
+      loader.style.display = "block";
+      errorBox.textContent = "";
+      productsContainer.innerHTML = "";
+
+      try {
+
+        const toke = localStorage.getItem('token')
+        const res = await fetch("https://zander-unknotty-unblamably.ngrok-free.dev/products",
+        {
+             headers: {
+              'Authorization': `Bearer ${toke}`,
+              "ngrok-skip-browser-warning": "true"
+          }
+        }); // 🔹 غيّر هذا الرابط إلى مسارك الصحيح
+        const data = await res.json();
+
+        loader.style.display = "none";
+
+        if (!res.ok) {
+          errorBox.textContent = data.msg || "❌ Failed to fetch products";
+          return;
+        }
+
+        if (data.count === 0) {
+          productsContainer.innerHTML = "<p>No products found</p>";
+          return;
+        }
+
+        data.products.forEach((p) => {
+          const card = document.createElement("div");
+          card.className = "product-card";
+
+          const imgUrl =
+            p.product_images && p.product_images.length > 0
+              ? p.product_images[0]
+              : "https://via.placeholder.com/250x180?text=No+Image";
+
+          card.innerHTML = `
+            <img src="${imgUrl}" alt="${p.name}" />
+            <div class="product-info">
+              <h3>${p.name}</h3>
+              <p>${p.description || "No description"}</p>
+              <p class="price">$${parseFloat(p.price).toFixed(2)}</p>
+              <p><strong>Category:</strong> ${p.category_id?.name || "N/A"}</p>
+              <p><strong>Seller:</strong> ${p.seller_id?.name || "N/A"}</p>
+              <p><strong>Stock:</strong> ${p.stock_quantity} ${p.unit}</p>
+            </div>
+          `;
+          productsContainer.appendChild(card);
+        });
+      } catch (err) {
+        loader.style.display = "none";
+        errorBox.textContent = "⚠️ Error connecting to server";
+        console.error(err);
+      }
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signup</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .signup-container {
+      background: #161b22;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      width: 350px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #58a6ff;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      background: #0d1117;
+      color: #fff;
+      border: 1px solid #30363d;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #238636;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #2ea043;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .login-link a {
+      color: #58a6ff;
+      text-decoration: none;
+    }
+
+    .message {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .error { color: #f85149; }
+    .success { color: #3fb950; }
+  </style>
+</head>
+<body>
+  <div class="signup-container">
+    <h2>Create Account</h2>
+    <form id="signupForm">
+      <input type="text" id="first_name" placeholder="First Name" required />
+      <input type="text" id="last_name" placeholder="Last Name" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="number" id="age" placeholder="Age" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit">Sign Up</button>
+    </form>
+    <div class="login-link">
+      Already have an account? <a href="login.html">Login</a>
+    </div>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('signupForm');
+    const msgBox = document.getElementById('message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      msgBox.textContent = '';
+      msgBox.className = 'message';
+
+      const data = {
+        firstName: document.getElementById('first_name').value.trim(),
+        lastName: document.getElementById('last_name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        age: document.getElementById('age').value.trim(),
+        password: document.getElementById('password').value
+      };
+
+      try {
+        const res = await fetch('https://zander-unknotty-unblamably.ngrok-free.dev/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' ,
+          "ngrok-skip-browser-warning": "true"
+        },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+          msgBox.textContent = result.msg || 'Signup failed!';
+          msgBox.classList.add('error');
+          return;
+        }
+
+        msgBox.textContent = result.msg || 'Account created successfully!';
+        msgBox.classList.add('success');
+        form.reset();
+
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2000);
+
+      } catch (err) {
+        msgBox.textContent = 'Error connecting to server.';
+        msgBox.classList.add('error');
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

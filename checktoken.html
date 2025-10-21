@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Product</title>
+  <style>
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .form-container {
+      background: #161b22;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+      width: 450px;
+    }
+    h2 {
+      color: #58a6ff;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: #c9d1d9;
+    }
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      background: #0d1117;
+      color: white;
+      font-size: 14px;
+    }
+    textarea {
+      resize: vertical;
+      height: 80px;
+    }
+    input[type="file"] {
+      border: none;
+      background: none;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      background: #238636;
+      border: none;
+      color: white;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #2ea043;
+    }
+    .message {
+      margin-top: 1rem;
+      text-align: center;
+    }
+    .error {
+      color: #f85149;
+    }
+    .success {
+      color: #3fb950;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Add New Product</h2>
+    <form id="productForm">
+      <label>Name</label>
+      <input type="text" name="name" required />
+
+      <label>Description</label>
+      <textarea name="description" required></textarea>
+
+      <label>Price</label>
+      <input type="number" name="price" step="0.01" required />
+
+      <label>Category ID</label>
+      <input type="text" name="category" placeholder="Mongo ObjectId" required />
+
+      <label>Stock Quantity</label>
+      <input type="number" name="stock_quantity" required />
+
+      <label>Unit</label>
+      <select name="unit" required>
+        <option value="">Select unit</option>
+        <option value="kg">kg</option>
+        <option value="piece">piece</option>
+        <option value="box">box</option>
+      </select>
+
+      <label>Product Images</label>
+      <input type="file" name="images" id="images" accept="image/*" multiple required />
+
+      <button type="submit">Create Product</button>
+    </form>
+
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("productForm");
+    const msgBox = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msgBox.textContent = "";
+      msgBox.className = "message";
+
+      const formData = new FormData(form);
+      const token = localStorage.getItem("token"); // 🟢 تأكد أن التوكن مخزن مسبقًا
+
+      try {
+        const res = await fetch("https://zander-unknotty-unblamably.ngrok-free.dev/products/new-product", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`, // 🟢 إرسال التوكن في الـ headers
+          },
+          body: formData,
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+          msgBox.textContent = result.msg || "❌ Upload failed";
+          msgBox.classList.add("error");
+          return;
+        }
+
+        msgBox.textContent = "✅ Product created successfully!";
+        msgBox.classList.add("success");
+        console.log(result);
+      } catch (err) {
+        console.error(err);
+        msgBox.textContent = "Error connecting to server";
+        msgBox.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>

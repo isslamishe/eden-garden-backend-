@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>All Predictions Viewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 40px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 16px;
+      text-align: center;
+      transition: 0.3s;
+    }
+    .card:hover {
+      transform: scale(1.02);
+    }
+    img {
+      max-width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .class {
+      font-weight: bold;
+      color: #007bff;
+      margin-top: 10px;
+      font-size: 1.1em;
+    }
+    .confidence {
+      color: #28a745;
+      font-weight: bold;
+      margin: 5px 0;
+    }
+    .llm {
+      text-align: left;
+      background: #f0f0f0;
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #444;
+      white-space: pre-wrap;
+    }
+    button {
+      display: block;
+      margin: 0 auto;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>📸 All Predictions</h1>
+  <button id="loadBtn">Load Predictions</button>
+  <div id="predictsGrid" class="grid"></div>
+
+  <script>
+    // ✳️ غيّر هذا الرابط إلى endpoint الخاص بك
+    const NODE_URL = "https://zander-unknotty-unblamably.ngrok-free.dev/predicts";
+
+    const loadBtn = document.getElementById("loadBtn");
+    const grid = document.getElementById("predictsGrid");
+
+    loadBtn.addEventListener("click", async () => {
+      grid.innerHTML = "<p>🔄 Loading predictions...</p>";
+
+      try {
+        const res = await fetch(NODE_URL, {
+          method: "GET",
+          mode: "cors",
+          cache: "no-store",
+          headers: {
+            "ngrok-skip-browser-warning": "true"
+          }
+        });
+        if (!res.ok) throw new Error("Server returned " + res.status);
+
+        const data = await res.json();
+        const predicts = data.predicts || [];
+
+        if (predicts.length === 0) {
+          grid.innerHTML = "<p>No predictions found.</p>";
+          return;
+        }
+
+        grid.innerHTML = predicts.map(p => {
+          // تحويل الصورة من buffer إلى base64
+          console.log(p)
+          let imageSrc = "";
+          if (p.input?.data && p.input?.contentType) {
+            const base64 = p.input.data
+            imageSrc = `data:${p.input.contentType};base64,${base64}`;
+          }
+
+          return `
+            <div class="card">
+              ${imageSrc ? `<img src="data:${p.input.contentType};base64,${p.input?.data}" alt="Prediction Image" />` : "<p>No Image</p>"}
+              <div class="class">🧠 ${p.predicted_class || "Unknown"}</div>
+              <div class="confidence">Confidence: ${p.confidence ?? "N/A"}</div>
+              <div class="llm">
+                <strong>Cause:</strong> ${p.llm_response?.cause || "N/A"}<br>
+                <strong>Description:</strong> ${p.llm_response?.description || "N/A"}<br>
+                <strong>Recommendation:</strong> ${p.llm_response?.recommendation || "N/A"}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = `<p style="color:red;">❌ Error: ${err.message}</p>`;
+      }
+    });
+
+    // Helper لتحويل ArrayBuffer إلى base64
+    function arrayBufferToBase64(buffer) {
+      let binary = "";
+      const bytes = new Uint8Array(buffer);
+      const len = bytes.byteLength;
+      for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return window.btoa(binary);
+    }
+  </script>
+</body>
+</html>

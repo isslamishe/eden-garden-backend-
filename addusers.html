@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add User</title>
+</head>
+<body>
+  <a href="index.html">show users</a>
+   <a href="login.html">login users</a>
+  <h1>Add a User</h1>
+  <form id="userForm">
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="number" id="age" placeholder="Age" required>
+    <button type="submit">Add User</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const age = document.getElementById("age").value;
+
+      const res = await fetch("https://localhost:5000/api/add-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, age })
+      });
+
+      const text = await res.json();
+      console.log(text)
+      document.getElementById("message").innerText = text.msg;
+    });
+
+
+
+
+
+
+
+
+
+     /*adding trash pridect */
+    /*
+     const PREDICT_URL = "https://8a3b7aec9a7a.ngrok-free.app/trash_predict";
+    const BACKEND_URL = "https://zander-unknotty-unblamably.ngrok-free.dev/trash-predicts/add";
+
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const imageFile = document.getElementById("image").files[0];
+      if (!imageFile) return alert("Please select an image");
+
+      const formData = new FormData();
+      formData.append("image", imageFile);
+
+      try {
+        const predictRes = await fetch(PREDICT_URL, { method: "POST", body: formData });
+        if (!predictRes.ok) throw new Error(`Predict failed (${predictRes.status})`);
+
+        const predictData = await predictRes.json();
+        console.log(saveData)
+        const saveData = new FormData();
+        saveData.append("model", predictData.model);
+        saveData.append("predicted_class", predictData.predicted_class);
+        saveData.append("llm_response", JSON.stringify(predictData.llm_response));
+
+        saveData.append("image", imageFile);
+console.log(saveData)
+        const saveRes = await fetch(BACKEND_URL, { method: "POST", body: saveData });
+        const saved = await saveRes.json();
+
+        if (!saveRes.ok) throw new Error(saved.msg);
+        document.getElementById("result").innerText = `✅ Saved:\n${JSON.stringify(saved, null, 2)}`;
+      } catch (err) {
+        document.getElementById("result").innerText = `❌ ${err.message}`;
+        console.error(err);
+      }
+    });*/
+
+
+
+
+
+
+    /*add chat message */
+  
+  /*
+   const FLASK_URL = "https://8a3b7aec9a7a.ngrok-free.app/chat";
+    const NODE_URL  = "https://zander-unknotty-unblamably.ngrok-free.dev/chat-messages/new-message"; // endpoint مربوط بـ AddChatMessage
+
+    const sendBtn = document.getElementById("sendBtn");
+    const questionInput = document.getElementById("questionInput");
+    const responseBox = document.getElementById("responseBox");
+
+    sendBtn.addEventListener("click", async () => {
+      const question = questionInput.value.trim();
+      const sessionId = document.getElementById("sessionId").value.trim() || "defaultSession";
+      const senderId = document.getElementById("senderId").value.trim() || "user";
+
+      if (!question) return alert("🟡 اكتب سؤال أولاً");
+
+      responseBox.textContent = "🔄 Sending question to Flask...";
+
+      try {
+        // 1️⃣ إرسال السؤال إلى Flask
+        const flaskRes = await fetch(FLASK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: question })
+        });
+
+        if (!flaskRes.ok) throw new Error("Flask returned status " + flaskRes.status);
+
+        const flaskData = await flaskRes.json();
+        console.log("Flask response:", flaskData);
+
+        // نحصل على رد المساعد من Flask
+        const assistantResponse = flaskData.answer || flaskData.response || JSON.stringify(flaskData);
+
+        // 🧠 عرض الرد Markdown منسق
+        responseBox.innerHTML = "<b>✅ Flask replied:</b><br>" + marked.parse(assistantResponse);
+
+        // 2️⃣ إرسال الرد إلى Node.js backend
+        const chatBody = {
+          sessionId,
+          assistansResponse: assistantResponse,
+          senderId,
+          message: question,
+          ragContext: flaskData.context || null
+        };
+
+        const nodeRes = await fetch(NODE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(chatBody)
+        });
+
+        const nodeData = await nodeRes.json();
+        if (!nodeRes.ok) throw new Error(nodeData.msg || "Node error");
+
+        // ✅ إظهار رسالة الحفظ
+        responseBox.innerHTML +=
+          "<hr><b>🗂️ Message saved successfully to Node!</b><br><pre style='background:#e9ecef;padding:8px;border-radius:6px;'>" +
+          JSON.stringify(nodeData, null, 2) + "</pre>";
+
+      } catch (err) {
+        console.error(err);
+        responseBox.innerHTML = "<b style='color:red'>❌ Error:</b> " + err.message;
+      }
+    });
+  */
+
+
+/*post pridect */
+
+  /*const FLASK_URL = "https://8a3b7aec9a7a.ngrok-free.app/predict"; // Flask endpoint
+    const NODE_URL  = "https://zander-unknotty-unblamably.ngrok-free.dev/predicts/add"; // endpoint مربوط بـ AddPredict
+
+    const form = document.getElementById("uploadForm");
+    const imageInput = document.getElementById("imageInput");
+    const responseBox = document.getElementById("responseBox");
+    const preview = document.getElementById("preview");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const file = imageInput.files[0];
+      if (!file) return alert("يرجى اختيار صورة أولاً");
+
+      // معاينة الصورة
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      responseBox.textContent = "🔄 Sending image to Flask...";
+
+      try {
+        // 1️⃣ أرسل الصورة إلى Flask
+        const flaskRes = await fetch(FLASK_URL, { method: "POST", body: formData });
+        if (!flaskRes.ok) throw new Error("Flask returned " + flaskRes.status);
+
+        const flaskData = await flaskRes.json();
+        console.log("Flask response:", flaskData);
+
+        responseBox.textContent = "✅ Flask replied:\n" + JSON.stringify(flaskData, null, 2) + "\n\nSending to Node...";
+
+        // 2️⃣ تجهيز البيانات لإرسالها إلى Node.js
+        const nodeForm = new FormData();
+        nodeForm.append("image", file); // نفس الصورة
+        nodeForm.append("predicted_class", flaskData.predicted_class || "Unknown");
+        nodeForm.append("confidence", flaskData.confidence || "Unknown");
+        nodeForm.append("llm_response", JSON.stringify(flaskData.llm_response)); // نحفظ كامل الردّ من Flask
+
+        // 3️⃣ أرسلها إلى Node.js
+        const nodeRes = await fetch(NODE_URL, { method: "POST", body: nodeForm });
+        const nodeData = await nodeRes.json();
+
+        if (!nodeRes.ok) throw new Error(nodeData.msg || "Node error");
+
+        responseBox.textContent =
+          "✅ Sent to Node successfully!\n\n🧠 Flask Response:\n" +
+          JSON.stringify(flaskData, null, 2) +
+          "\n\n🗂️ Node Response:\n" +
+          JSON.stringify(nodeData, null, 2);
+
+      } catch (err) {
+        console.error(err);
+        responseBox.textContent = "❌ Error: " + err.message;
+      }
+    });*/
+  
+  
+  
+  
+  </script>
+</body>
+</html>
